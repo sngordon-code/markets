@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markets</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --bg3: #1a1a1a;
+    --bg4: #222222;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8e8e6;
+    --text2: #888884;
+    --text3: #555552;
+    --green: #22c55e;
+    --red: #ef4444;
+    --accent: #d4a853;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 0.5px solid var(--border2);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .header-left h1 {
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: -0.5px;
+  }
+
+  .header-left h1 span { color: var(--accent); }
+
+  .header-meta {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    margin-top: 4px;
+  }
+
+  .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .api-wrap input {
+    background: var(--bg3);
+    border: 0.5px solid var(--border2);
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    width: 240px;
+    outline: none;
+  }
+
+  .api-wrap input:focus { border-color: var(--accent); color: var(--text); }
+
+  button.pill {
+    background: transparent;
+    border: 0.5px solid var(--border2);
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  button.pill:hover { border-color: var(--accent); color: var(--accent); }
+  button.pill.primary { background: var(--accent); border-color: var(--accent); color: #0a0a0a; font-weight: 500; }
+  button.pill.primary:hover { opacity: 0.85; }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    margin-bottom: 20px;
+  }
+
+  .sdot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text3);
+  }
+  .sdot.live { background: var(--green); animation: blink 2s infinite; }
+  .sdot.error { background: var(--red); }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .grid1 { margin-bottom: 14px; }
+
+  .panel {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    overflow: hidden;
+  }
+
+  .ptitle {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 14px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .ptitle span { color: var(--accent); margin-right: 6px; }
+
+  .macro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .mi {
+    background: var(--bg3);
+    border-radius: 7px;
+    padding: 10px 12px;
+    border: 0.5px solid var(--border);
+  }
+
+  .mi-label { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; margin-bottom: 4px; }
+  .mi-val { font-size: 16px; font-weight: 400; font-family: 'DM Mono', monospace; }
+  .mi-chg { font-size: 10px; font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+  .neu { color: var(--text3); }
+
+  .hrow {
+    display: flex;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 0.5px solid var(--border);
+    gap: 6px;
+  }
+  .hrow:last-child { border-bottom: none; }
+
+  .hticker {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    min-width: 56px;
+  }
+
+  .hname {
+    font-size: 11px;
+    color: var(--text3);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hprice {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    min-width: 68px;
+    text-align: right;
+  }
+
+  .hchg {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    min-width: 58px;
+    text-align: right;
+  }
+
+  .wbadge {
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    background: rgba(212,168,83,0.12);
+    color: var(--accent);
+    border: 0.5px solid rgba(212,168,83,0.3);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .mrow {
+    display: flex;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 0.5px solid var(--border);
+    gap: 6px;
+  }
+  .mrow:last-child { border-bottom: none; }
+
+  .mticker {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    min-width: 56px;
+  }
+
+  .mname { font-size: 11px; color: var(--text3); flex: 1; }
+
+  .mbar-wrap { width: 56px; height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+  .mbar { height: 100%; border-radius: 2px; }
+
+  .mchg {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    min-width: 54px;
+    text-align: right;
+  }
+
+  .tabs { display: flex; border-bottom: 0.5px solid var(--border); margin-bottom: 12px; }
+  .tab {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+    padding: 5px 12px 8px;
+    cursor: pointer;
+    border-bottom: 1.5px solid transparent;
+    margin-bottom: -0.5px;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .section-div {
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 0 6px;
+    border-top: 0.5px solid var(--border);
+    margin-top: 6px;
+  }
+
+  .cbox {
+    background: var(--bg3);
+    border: 0.5px solid var(--border2);
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text2);
+    min-height: 80px;
+  }
+
+  .cbox.loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+  }
+
+  .dots { display: flex; gap: 4px; }
+  .dots span {
+    width: 4px; height: 4px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: dp 1.2s ease-in-out infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dp { 0%,80%,100%{opacity:0.2;transform:scale(0.8)} 40%{opacity:1;transform:scale(1)} }
+
+  .sk {
+    background: var(--bg3);
+    border-radius: 4px;
+    height: 14px;
+    animation: sh 1.5s infinite;
+  }
+  @keyframes sh { 0%{opacity:0.4} 50%{opacity:0.8} 100%{opacity:0.4} }
+
+  .vix-gauge { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .vix-track { flex:1; height:4px; background:var(--bg4); border-radius:2px; overflow:hidden; }
+  .vix-fill { height:100%; border-radius:2px; background: linear-gradient(90deg, var(--green), #facc15, var(--red)); }
+
+  @media (max-width: 900px) {
+    .grid3 { grid-template-columns: 1fr 1fr; }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .grid3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Market<span>s</span></h1>
+    <div class="header-meta" id="hMeta">— initialising —</div>
+  </div>
+  <div class="header-right">
+    <div class="api-wrap">
+      <input type="password" id="anthropicKey" placeholder="Anthropic key (commentary)">
+    </div>
+    <button class="pill primary" onclick="refreshAll()">↻ Refresh</button>
+    <button class="pill" onclick="getCommentary()">✦ Commentary</button>
+  </div>
+</header>
+
+<div class="status-bar">
+  <div class="sdot" id="sdot"></div>
+  <span id="stext">ready</span>
+  <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:10px;color:var(--text3)" id="stime"></span>
+</div>
+
+<div class="grid3">
+  <div class="panel">
+    <div class="ptitle"><span>◈</span>AU market</div>
+    <div id="auPanel"><div class="sk" style="height:120px;"></div></div>
+  </div>
+  <div class="panel">
+    <div class="ptitle"><span>◈</span>US market</div>
+    <div id="usPanel"><div class="sk" style="height:120px;"></div></div>
+  </div>
+  <div class="panel">
+    <div class="ptitle"><span>◈</span>Global / macro</div>
+    <div id="glPanel"><div class="sk" style="height:120px;"></div></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="panel">
+    <div class="ptitle"><span>◈</span>Holdings — ASX (Pearler)</div>
+    <div id="pearlerPanel"><div class="sk" style="height:220px;"></div></div>
+    <div class="section-div">watching — member direct</div>
+    <div id="watchPanel"><div class="sk" style="height:50px;margin-top:6px;"></div></div>
+  </div>
+  <div class="panel">
+    <div class="ptitle"><span>◈</span>Holdings — US (IBKR)</div>
+    <div id="ibkrPanel"><div class="sk" style="height:280px;"></div></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="panel">
+    <div class="ptitle"><span>◈</span>Movers — daily</div>
+    <div class="tabs">
+      <div class="tab active" onclick="setTab('md','all',this)">All</div>
+      <div class="tab" onclick="setTab('md','up',this)">Gainers</div>
+      <div class="tab" onclick="setTab('md','dn',this)">Losers</div>
+    </div>
+    <div id="dailyPanel"><div class="sk" style="height:200px;"></div></div>
+  </div>
+  <div class="panel">
+    <div class="ptitle"><span>◈</span>Movers — weekly</div>
+    <div class="tabs">
+      <div class="tab active" onclick="setTab('mw','all',this)">All</div>
+      <div class="tab" onclick="setTab('mw','up',this)">Gainers</div>
+      <div class="tab" onclick="setTab('mw','dn',this)">Losers</div>
+    </div>
+    <div id="weeklyPanel"><div class="sk" style="height:200px;"></div></div>
+  </div>
+</div>
+
+<div class="grid1 panel">
+  <div class="ptitle"><span>✦</span>Claude commentary</div>
+  <div id="commentary" class="cbox" style="color:var(--text3);font-family:'DM Mono',monospace;font-size:11px;">
+    Enter your Anthropic API key above and click Commentary to generate analysis.
+  </div>
+</div>
+
+<script>
+const FMP_KEY = 'ZhGI9Ch1P94q0eTShLmhOIqeOp1WQggY';
+const FMP = 'https://financialmodelingprep.com/api/v3';
+
+const PEARLER = [
+  {t:'VGS.AX', n:'Vanguard Global Shares'},
+  {t:'VGE.AX', n:'Vanguard Emerging Mkts'},
+  {t:'F100.AX', n:'BetaShares FTSE 100'},
+  {t:'GLIN.AX', n:'VanEck Global Infra'},
+  {t:'IEM.AX', n:'iShares MSCI EM'},
+  {t:'VISM.AX', n:'Vanguard Intl Small Co'},
+  {t:'AYA.AX', n:'Artrya'},
+];
+
+const WATCHLIST = [
+  {t:'VAS.AX', n:'Vanguard AU Shares'},
+  {t:'NDQ.AX', n:'BetaShares NASDAQ 100'},
+];
+
+const IBKR = [
+  {t:'PLTR', n:'Palantir'},
+  {t:'TSLA', n:'Tesla'},
+  {t:'CRWD', n:'CrowdStrike'},
+  {t:'GOOGL', n:'Alphabet'},
+  {t:'NLR', n:'VanEck Nuclear'},
+  {t:'ITA', n:'iShares Aerospace'},
+  {t:'XAR', n:'SPDR Aerospace'},
+  {t:'AEM', n:'Agnico Eagle'},
+  {t:'GLDM', n:'SPDR Gold Mini'},
+  {t:'SIVR', n:'Aberdeen Silver'},
+];
+
+const MACRO = [
+  {t:'^AXJO', n:'ASX 200', g:'au'},
+  {t:'AUDUSD', n:'AUD/USD', g:'au', fx:true},
+  {t:'^GSPC', n:'S&P 500', g:'us'},
+  {t:'^IXIC', n:'NASDAQ', g:'us'},
+  {t:'^VIX', n:'VIX', g:'us', vix:true},
+  {t:'^TNX', n:'US 10yr yield', g:'us', rate:true},
+  {t:'^FTSE', n:'FTSE 100', g:'gl'},
+  {t:'^N225', n:'Nikkei 225', g:'gl'},
+  {t:'GCUSD', n:'Gold', g:'gl'},
+  {t:'BZUSD', n:'WTI Oil', g:'gl'},
+  {t:'BTCUSD', n:'Bitcoin', g:'gl'},
+];
+
+let cache = {};
+let tabs = {md:'all', mw:'all'};
+
+function setStatus(state, msg) {
+  document.getElementById('sdot').className = 'sdot' + (state==='live'?' live':state==='error'?' error':'');
+  document.getElementById('stext').textContent = msg;
+}
+
+function pct(n) {
+  if(n==null) return '—';
+  return (n>=0?'+':'')+n.toFixed(2)+'%';
+}
+
+function cls(n) {
+  if(n==null||Math.abs(n)<0.05) return 'neu';
+  return n>0?'pos':'neg';
+}
+
+function fmtPrice(v, item) {
+  if(v==null) return '—';
+  if(item.fx) return v.toFixed(4);
+  if(item.rate) return v.toFixed(2)+'%';
+  if(item.t==='BTCUSD'||item.t==='^VIX') return v.toLocaleString('en-AU',{maximumFractionDigits:2});
+  const sym = (item.t&&item.t.endsWith('.AX')) ? 'A$' : item.g==='au'?'':'$';
+  if(v>=1000) return sym+v.toLocaleString('en-AU',{maximumFractionDigits:0});
+  return sym+v.toFixed(2);
+}
+
+async function batchQuote(tickers) {
+  if(!tickers.length) return {};
+  const ts = tickers.join(',');
+  try {
+    const r = await fetch(`${FMP}/quote/${encodeURIComponent(ts)}?apikey=${FMP_KEY}`);
+    if(!r.ok) throw new Error('bad response');
+    const data = await r.json();
+    const out = {};
+    data.forEach(d => {
+      out[d.symbol] = {
+        price: d.price,
+        dayChg: d.changesPercentage,
+        weekChg: null,
+        name: d.name,
+        ok: true
+      };
+    });
+    return out;
+  } catch(e) {
+    return {};
+  }
+}
+
+async function getWeeklyChange(ticker) {
+  try {
+    const r = await fetch(`${FMP}/historical-price-full/${encodeURIComponent(ticker)}?timeseries=6&apikey=${FMP_KEY}`);
+    if(!r.ok) return null;
+    const data = await r.json();
+    const hist = data.historical;
+    if(!hist||hist.length<2) return null;
+    const latest = hist[0].close;
+    const weekAgo = hist[hist.length-1].close;
+    return ((latest-weekAgo)/weekAgo*100);
+  } catch(e) {
+    return null;
+  }
+}
+
+function renderMacroGroup(items, containerId) {
+  const el = document.getElementById(containerId);
+  const html = items.map(item => {
+    const d = cache[item.t];
+    if(!d||!d.ok) return `<div class="mi"><div class="mi-label">${item.n}</div><div class="mi-val neu">—</div></div>`;
+    const pDisplay = fmtPrice(d.price, item);
+    const vixBar = item.vix ? `<div class="vix-gauge"><div class="vix-track"><div class="vix-fill" style="width:${Math.min((d.price/60)*100,100)}%"></div></div><span style="font-size:10px;font-family:'DM Mono',monospace;color:var(--text3)">${d.price<15?'calm':d.price<25?'moderate':d.price<35?'elevated':'extreme'}</span></div>` : '';
+    return `<div class="mi">
+      <div class="mi-label">${item.n}</div>
+      <div class="mi-val">${pDisplay}</div>
+      <div class="mi-chg ${cls(d.dayChg)}">${pct(d.dayChg)} today</div>
+      ${vixBar}
+    </div>`;
+  });
+  el.innerHTML = `<div class="macro-grid">${html.join('')}</div>`;
+}
+
+function holdingRow(item, currency, watch) {
+  const d = cache[item.t];
+  const sym = currency==='AUD'?'A$':'$';
+  const badge = watch ? `<span class="wbadge">watch</span>` : '';
+  if(!d||!d.ok) return `<div class="hrow"><span class="hticker">${item.t.replace('.AX','')}</span>${badge}<span class="hname">${item.n}</span><span class="hprice neu">—</span><span class="hchg neu">—</span></div>`;
+  const priceStr = d.price>=1000 ? sym+d.price.toLocaleString('en-AU',{maximumFractionDigits:2}) : sym+d.price.toFixed(2);
+  return `<div class="hrow">
+    <span class="hticker">${item.t.replace('.AX','')}</span>${badge}
+    <span class="hname">${item.n}</span>
+    <span class="hprice">${priceStr}</span>
+    <span class="hchg ${cls(d.dayChg)}">${pct(d.dayChg)}</span>
+  </div>`;
+}
+
+function renderHoldings(items, containerId, currency, watch=false) {
+  document.getElementById(containerId).innerHTML = items.map(i=>holdingRow(i,currency,watch)).join('');
+}
+
+function moverRows(items, type, filter) {
+  const withData = items.map(i => {
+    const d = cache[i.t];
+    const chg = d&&d.ok ? (type==='day'?d.dayChg:d.weekChg) : null;
+    return {...i, chg};
+  }).filter(i => i.chg !== null);
+
+  let filtered = withData;
+  if(filter==='up') filtered = withData.filter(i=>i.chg>=0);
+  if(filter==='dn') filtered = withData.filter(i=>i.chg<0);
+
+  const sorted = [...filtered].sort((a,b) => {
+    if(filter==='up') return b.chg-a.chg;
+    if(filter==='dn') return a.chg-b.chg;
+    return Math.abs(b.chg)-Math.abs(a.chg);
+  });
+
+  if(!sorted.length) return '<div class="neu" style="padding:8px 0;font-size:12px;">No data</div>';
+
+  const maxAbs = Math.max(...sorted.map(i=>Math.abs(i.chg)), 1);
+  return sorted.slice(0,8).map(i => {
+    const barW = Math.abs(i.chg)/maxAbs*100;
+    const barCol = i.chg>=0 ? 'var(--green)' : 'var(--red)';
+    return `<div class="mrow">
+      <span class="mticker ${cls(i.chg)}">${i.t.replace('.AX','')}</span>
+      <span class="mname">${i.n}</span>
+      <div class="mbar-wrap"><div class="mbar" style="width:${barW}%;background:${barCol}"></div></div>
+      <span class="mchg ${cls(i.chg)}">${pct(i.chg)}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderMovers() {
+  const all = [...PEARLER,...IBKR];
+  document.getElementById('dailyPanel').innerHTML = moverRows(all,'day',tabs.md);
+  document.getElementById('weeklyPanel').innerHTML = moverRows(all,'week',tabs.mw);
+}
+
+function setTab(group, val, el) {
+  tabs[group] = val;
+  el.closest('.panel').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderMovers();
+}
+
+async function refreshAll() {
+  setStatus('loading','fetching data...');
+  const now = new Date();
+  document.getElementById('hMeta').textContent =
+    `— ${now.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'})} · ${now.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'})}`;
+
+  const allTickers = [
+    ...MACRO.map(m=>m.t),
+    ...PEARLER.map(p=>p.t),
+    ...WATCHLIST.map(w=>w.t),
+    ...IBKR.map(i=>i.t)
+  ];
+
+  const quotes = await batchQuote(allTickers);
+  Object.assign(cache, quotes);
+
+  const weekTickers = [...PEARLER,...IBKR].map(i=>i.t);
+  const weekResults = await Promise.allSettled(
+    weekTickers.map(async t => {
+      const wc = await getWeeklyChange(t);
+      if(cache[t]) cache[t].weekChg = wc;
+    })
+  );
+
+  renderMacroGroup(MACRO.filter(m=>m.g==='au'), 'auPanel');
+  renderMacroGroup(MACRO.filter(m=>m.g==='us'), 'usPanel');
+  renderMacroGroup(MACRO.filter(m=>m.g==='gl'), 'glPanel');
+  renderHoldings(PEARLER, 'pearlerPanel', 'AUD');
+  renderHoldings(WATCHLIST, 'watchPanel', 'AUD', true);
+  renderHoldings(IBKR, 'ibkrPanel', 'USD');
+  renderMovers();
+
+  const loaded = Object.values(cache).filter(v=>v.ok).length;
+  setStatus('live', `${loaded} symbols loaded`);
+  document.getElementById('stime').textContent =
+    'refreshed ' + now.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});
+}
+
+async function getCommentary() {
+  const apiKey = document.getElementById('anthropicKey').value.trim();
+  if(!apiKey) {
+    document.getElementById('commentary').innerHTML = '<span style="color:var(--red)">Enter your Anthropic API key above first.</span>';
+    return;
+  }
+
+  const el = document.getElementById('commentary');
+  el.className = 'cbox loading';
+  el.innerHTML = '<div class="dots"><span></span><span></span><span></span></div><span>Claude is reading the markets...</span>';
+
+  const lines = [];
+  [...MACRO,...PEARLER,...IBKR].forEach(item => {
+    const d = cache[item.t];
+    if(d&&d.ok) lines.push(`${item.n} (${item.t}): $${d.price?.toFixed(2)}, day ${d.dayChg?.toFixed(2)}%${d.weekChg!=null?', week '+d.weekChg.toFixed(2)+'%':''}`);
+  });
+
+  const prompt = `You are a sharp, direct market analyst. Scott Gordon, 37, Sydney-based Operations Manager holds:
+
+Pearler (ASX ETFs): VGS, VGE, F100, GLIN, IEM, VISM, AYA (medical imaging stock ~$15k)
+IBKR (US): PLTR, TSLA, CRWD, GOOGL, NLR, ITA, XAR (aerospace/defence), AEM, GLDM, SIVR (commodities/gold)
+Watching (not yet held): VAS, NDQ
+
+Live data:
+${lines.join('\n')}
+
+Write 3-4 tight paragraphs: (1) overall market tone across AU, US and global today, (2) notable moves in Scott's specific positions and what's driving them, (3) macro themes worth watching this week, (4) one specific thing Scott should watch given his portfolio. Direct, no fluff, no bullet points, no headers. Like a smart friend who knows markets.`;
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 800,
+        messages: [{role:'user', content: prompt}]
+      })
+    });
+    const data = await r.json();
+    if(data.content?.[0]?.text) {
+      el.className = 'cbox';
+      el.innerHTML = data.content[0].text.replace(/\n\n/g,'<br><br>');
+    } else {
+      throw new Error('no content');
+    }
+  } catch(e) {
+    el.className = 'cbox';
+    el.innerHTML = `<span style="color:var(--red)">Commentary failed — check API key and try again. Error: ${e.message}</span>`;
+  }
+}
+
+refreshAll();
+</script>
+</body>
+</html>
